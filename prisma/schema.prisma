@@ -1,0 +1,136 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "mysql"
+    url      = env("DATABASE_URL")
+}
+
+model User {
+    id           String   @id @default(cuid())
+    username     String   @unique
+    passwordHash String
+    fullName     String
+    role         String   @default("ADMIN")
+    createdAt    DateTime @default(now())
+    posts        Post[]
+}
+
+model Slide {
+    id        String   @id @default(cuid())
+    title     String   @db.VarChar(500)
+    subtitle  String?  @db.Text
+    imageUrl  String   @db.Text
+    linkUrl   String?  @db.Text
+    sortOrder Int      @default(0)
+    isActive  Boolean  @default(true)
+    createdAt DateTime @default(now())
+}
+
+model Post {
+    id            String   @id @default(cuid())
+    title         String   @db.VarChar(500)
+    category      String   @db.VarChar(100) // PR_NEWS | PROCUREMENT | RECRUITMENT | PHARMACY | VIDEO
+    summary       String?  @db.Text
+    content       String   @db.LongText
+    coverImage    String?  @db.Text
+    attachmentUrl String?  @db.Text
+    videoUrl      String?  @db.Text
+    isPublished   Boolean  @default(true)
+    isFeatured    Boolean  @default(false) // ปักหมุดแสดงบนสไลด์โชว์หน้าแรก
+    viewCount     Int      @default(0)
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+    user          User?    @relation(fields: [userId], references: [id])
+    userId        String?
+
+    @@index([category, createdAt(sort: Desc)])
+    @@index([isFeatured, createdAt(sort: Desc)])
+}
+
+model HospitalApp {
+    id          String   @id @default(cuid())
+    name        String
+    tagline     String   @default("")
+    description String   @default("")
+    href        String
+    badge       String   @default("บริการออนไลน์")
+    iconName    String   @default("Smartphone")
+    iconUrl     String? // เก็บ URL รูปภาพไอคอนที่อัปโหลดเอง
+    gradient    String   @default("from-[#4CAF4F] to-emerald-500")
+    sortOrder   Int      @default(1)
+    createdAt   DateTime @default(now())
+    updatedAt   DateTime @updatedAt
+}
+
+model SiteConfig {
+    key       String   @id @db.VarChar(100)
+    value     String   @db.LongText
+    updatedAt DateTime @updatedAt
+}
+
+model SiteStat {
+    id          String   @id @default("main")
+    totalVisits Int      @default(0)
+    updatedAt   DateTime @updatedAt
+}
+
+model HospitalDocument {
+    id            String   @id @default(cuid())
+    title         String   @db.VarChar(500)
+    category      String   @db.VarChar(100) // FORM | MANUAL | CLINICAL | REGULATION
+    description   String?  @db.Text
+    fileUrl       String   @db.Text
+    fileType      String   @default("PDF") @db.VarChar(20) // PDF | DOCX | XLSX | ZIP
+    fileSize      String?  @db.VarChar(50)
+    downloadCount Int      @default(0)
+    sortOrder     Int      @default(0)
+    isActive      Boolean  @default(true)
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+
+    @@index([category, sortOrder])
+}
+
+model Activity {
+    id           String          @id @default(cuid())
+    title        String          @db.VarChar(500)
+    summary      String?         @db.Text
+    content      String          @db.LongText
+    location     String?         @db.VarChar(255)
+    activityDate DateTime        @default(now())
+    coverImage   String?         @db.Text
+    viewCount    Int             @default(0)
+    isPublished  Boolean         @default(true)
+    isFeatured   Boolean         @default(false) // ปักหมุดแสดงบนสไลด์โชว์หน้าแรก
+    createdAt    DateTime        @default(now())
+    updatedAt    DateTime        @updatedAt
+    images       ActivityImage[]
+
+    @@index([activityDate(sort: Desc)])
+    @@index([isFeatured, activityDate(sort: Desc)])
+}
+
+model ActivityImage {
+    id         String   @id @default(cuid())
+    imageUrl   String   @db.Text
+    caption    String?  @db.VarChar(255)
+    sortOrder  Int      @default(0)
+    activityId String
+    activity   Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+    createdAt  DateTime @default(now())
+
+    @@index([activityId, sortOrder])
+}
+
+model PopupSlide {
+    id        String   @id @default(cuid())
+    title     String
+    imageUrl  String
+    linkUrl   String   @default("")
+    sortOrder Int      @default(1)
+    isActive  Boolean  @default(true)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
