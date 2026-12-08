@@ -1,8 +1,37 @@
 services:
+<<<<<<< HEAD
+=======
+  # ==================== ฐานข้อมูล PostgreSQL ====================
+  db:
+    image: postgres:16-alpine
+    container_name: ythweb-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yth_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yth_secret_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-ythweb_db}
+      TZ: Asia/Bangkok
+    volumes:
+      - yth_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-yth_admin} -d ${POSTGRES_DB:-ythweb_db}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - yth-network
+
+  # ==================== เว็บแอปพลิเคชัน Next.js (Host 2024 -> Container 3000) ====================
+>>>>>>> a889481a6ccb54a4a78ea284a3377bfd463eb21d
   web:
     build:
       context: .
       dockerfile: Dockerfile
+<<<<<<< HEAD
       cache_from:
         - ythweb-web:latest
       args:
@@ -16,12 +45,38 @@ services:
       - "2024:3000"
     env_file:
       - .env
+=======
+    container_name: ythweb-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "2024:3000"
+>>>>>>> a889481a6ccb54a4a78ea284a3377bfd463eb21d
     environment:
       NODE_ENV: production
       PORT: 3000
       TZ: Asia/Bangkok
+<<<<<<< HEAD
     volumes:
       - yth_uploads_data:/app/public/uploads
 
 volumes:
   yth_uploads_data:
+=======
+      DATABASE_URL: postgresql://${POSTGRES_USER:-yth_admin}:${POSTGRES_PASSWORD:-yth_secret_2026}@db:5432/${POSTGRES_DB:-ythweb_db}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-strong-random-secret-key-2026}
+      NEXT_PUBLIC_BASE_PATH: /ythweb
+    volumes:
+      - ./public/uploads:/app/public/uploads
+    networks:
+      - yth-network
+
+volumes:
+  yth_postgres_data:
+
+networks:
+  yth-network:
+    driver: bridge
+>>>>>>> a889481a6ccb54a4a78ea284a3377bfd463eb21d

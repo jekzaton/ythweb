@@ -1,5 +1,6 @@
 import axios from "axios";
 
+<<<<<<< HEAD
 const rawBasePath = process.env.NEXT_PUBLIC_BASE_PATH || "/ythweb";
 export const BASE_PATH =
   rawBasePath === "/" ? "" : rawBasePath.replace(/\/+$/, "");
@@ -7,6 +8,11 @@ export const BASE_PATH =
 const rawApiBaseUrl =
   process.env.NEXT_PUBLIC_API_BASE_URL || `${BASE_PATH}/api`;
 export const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, "");
+=======
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || "/ythweb";
+export const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || `${BASE_PATH}/api`;
+>>>>>>> a889481a6ccb54a4a78ea284a3377bfd463eb21d
 
 /**
  * แปลง Path ไฟล์ใน public/ (เช่น /images/logo/logo-icon.svg หรือ /uploads/xxx.jpg)
@@ -14,6 +20,7 @@ export const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, "");
  */
 export function withBasePath(path?: string | null): string {
   if (!path) return "";
+<<<<<<< HEAD
   const trimmed = path.trim();
   if (!trimmed) return "";
 
@@ -35,6 +42,20 @@ export function withBasePath(path?: string | null): string {
   }
 
   const cleanPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+=======
+  if (
+    path.startsWith("http://") ||
+    path.startsWith("https://") ||
+    path.startsWith("data:") ||
+    path.startsWith("#")
+  ) {
+    return path;
+  }
+  if (BASE_PATH && path.startsWith(`${BASE_PATH}/`)) {
+    return path;
+  }
+  const cleanPath = path.startsWith("/") ? path : `/${path}`;
+>>>>>>> a889481a6ccb54a4a78ea284a3377bfd463eb21d
   return `${BASE_PATH}${cleanPath}`;
 }
 
@@ -49,6 +70,7 @@ export const api = axios.create({
   },
 });
 
+<<<<<<< HEAD
 // Request Interceptor: จัดการ FormData อัตโนมัติเมื่ออัปโหลดรูปภาพ/เอกสาร
 api.interceptors.request.use((config) => {
   if (typeof FormData !== "undefined" && config.data instanceof FormData) {
@@ -59,6 +81,8 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+=======
+>>>>>>> a889481a6ccb54a4a78ea284a3377bfd463eb21d
 // Response Interceptor สำหรับจัดการ Error กลาง
 api.interceptors.response.use(
   (response) => response,
