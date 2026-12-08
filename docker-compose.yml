@@ -1,0 +1,27 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      cache_from:
+        - ythweb-web:latest
+      args:
+        BUILDKIT_INLINE_CACHE: 1
+        NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-/ythweb}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-/ythweb/api}
+    image: ythweb-web:latest
+    container_name: ythweb-app
+    restart: unless-stopped
+    ports:
+      - "2024:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TZ: Asia/Bangkok
+    volumes:
+      - yth_uploads_data:/app/public/uploads
+
+volumes:
+  yth_uploads_data:

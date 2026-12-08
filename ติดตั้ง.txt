@@ -1,0 +1,10 @@
+
+# 1. ติดตั้ง Prisma และ @prisma/client เวอร์ชัน 6 (เสถียรและรองรับ schema.prisma เดิมทันที)
+npm install prisma@6 @prisma/client@6
+
+# 2. สร้างไฟล์ Prisma Client (.prisma/client) และสร้างตารางลง SQLite (dev.db)
+npx prisma generate
+npx prisma db push
+
+# 3. รัน Seed ข้อมูลเริ่มต้น (Admin user: admin / Admin@1234)
+npx tsx prisma/seed.ts
